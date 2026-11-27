@@ -1,0 +1,185 @@
+﻿# SSOT парка. Значения null / PENDING снимаются с ТВ на шагах 0-2 плана rev 4.
+# НИ ОДНОГО СЕКРЕТА в этом файле быть не должно (проверка A8/N13).
+
+meta:
+  project: tv-fleet
+  config_revision: 1
+  plan: "wiki/TV/00-tv-fleet-implementation-plan.md (rev 4)"
+  owner: PENDING                 # ответственный оператор
+  notes: >
+    Заполнить по 0.1 (inventory), 2.2 (activity VLC), 2.3a-ter (вариант путей M3U),
+    2.3/2.4 (пилот) до запуска тиражирования шага 9.
+
+paths:
+  adb: "bin\\adb\\adb.exe"            # переносимый путь: <ROOT>\bin\adb\adb.exe (версия 37.0.1-15733141)
+  scrcpy: "bin\\scrcpy\\scrcpy.exe"   # переносимый путь: <ROOT>\bin\scrcpy\scrcpy.exe (scrcpy 5.0.1)
+  vlc_apk: "tools\\VLC.apk"            # положить вручную, версия+SHA256 в smb-share.md
+  content_root: "content"
+
+# [РЕШЕНИЕ] решение 6 плана; конкретное значение выбирает исполнитель до шага 5.
+reconcile_interval_seconds: 60
+# [P0 2026-11-24] heartbeat: если last_reconcile старше 3 интервалов -> тревога.
+heartbeat_stale_intervals: 3
+
+network:
+  tv_subnet: "192.168.1."            # для выбора ARP-записи по подсети ТВ (5.1)
+  # IP-план (2026-11-24, по факту): ПК = .50, tv-01=.51 (пилот),
+  # tv-02..tv-09=.52..59; .50 в предыдущей переписке был указан ошибочно как ТВ.
+  pc_ip: "192.168.1.50"
+  mask: "255.255.255.0"
+  trusted_segment: "IoT-VLAN / отдельный SSID"   # SMB 445 и ADB 5555 только здесь
+
+smb:
+  host: "192.168.1.50"               # PC_IP (фактический адрес адаптера Ethernet)
+  share: "tv-fleet"
+  # ВАЖНО (несоответствие в плане): 1.5 создаёт шару tv-fleet = C:\tv-fleet\content,
+  # поэтому префикс /content/ в URI из 2.3a НЕ нужен -> share_root пустой.
+  # Если вы шарите C:\tv-fleet целиком, установить share_root: "content".
+  share_root: ""
+  # Решение пользователя 2026-11-24: пароля нет, доступ только для
+  # системных администраторов -> гостевой read-only вход в доверенном сегменте.
+  username: null
+  # bookmark = учётка в закладке VLC (рекомендуется по 2.3a/R17);
+  # guest = read-only без пароля (решение человека, R16) — ВЫБРАНО;
+  # uri = пароль из TV_MEDIA_PASS (ТОЛЬКО после 2.3a-bis с 0 совпадений).
+  credentials_mode: "guest"
+  # ПИЛОТ 2.3a (2026-11-24): audio/x-mpegurl открывал M3U в аудио-режиме
+  # ("video is disabled" в logcat VLC) — видео на экране ТВ не было.
+  # video/x-mpegurl одинаково резолвится и даёт VideoPlayerActivity + mediacodec.
+  mime_type: "video/x-mpegurl"       # M3U с видео; НЕ application/vnd.apple.mpegurl
+  mime_type_single: "application/mp4"  # режим single: прямой медиафайл, не плейлист
+
+vlc:
+  package: "org.videolan.vlc"
+  activity: "org.videolan.vlc/.StartActivity"  # 2.2: снято с tv-01 resolve-activity, VLC 3.7.2 (versionCode 13070209)
+  stall_cycles: 3                    # 7.5: рестарт после 2-3 циклов без движения позиции
+
+viewer:                              # контур витрины, только viewer.cmd (session пользователя)
+  # ИТОГОВОЕ РЕШЕНИЕ 2026-11-24: приоритет плавности. На ТВ нет аппаратного
+  # H.264-энкодера (только OMX.google.h264.encoder). Замер при игре видео:
+  # 1080p60/16M -> mediacodec 124%; 720p15/8M -> 193% + VLC 94% + SF 62%;
+  # лёгкие фризы остались. Рабочий режим: 854x480@12, 6 Мбит/с.
+  # Значения ниже справочные, фактические флаги — в viewer.cmd.
+  max_size: 854                      # потолок 480p
+  max_fps: 12                        # вместо 60 Гц экрана ТВ
+  video_bit_rate: "6M"
+  # Внимание: 9x6 Мбит/с ~ 54 Мбит/с; замер шага 9 делать заново.
+  # --stay-awake НЕ использовать: не работает по TCP/IP (2.2, 6.2)
+
+devices:
+  - device_id: tv-01
+    mac: "90:e4:68:97:90:db"         # [СВЕРКА 9 ТВ] со слов пользователя — подтвердить в 0.1
+    ip: "192.168.1.51"
+    transport_serial: "192.168.1.51:5555"
+    content:
+      path: "tv-01"                  # per-device (не глобальное поле!)
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null                 # null = локальное время ПК (7.6)
+      on_conflict: keep_manual
+
+  - device_id: tv-02
+    mac: "90:e4:68:97:6e:19"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24
+    ip: "192.168.1.52"
+    transport_serial: "192.168.1.52:5555"
+    content:
+      path: "tv-02"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-03
+    mac: null
+    ip: "192.168.1.53"
+    transport_serial: "192.168.1.53:5555"
+    content:
+      path: "tv-03"
+      mode: "single"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-04
+    mac: null
+    ip: "192.168.1.54"
+    transport_serial: "192.168.1.54:5555"
+    content:
+      path: "tv-04"
+      mode: "single"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-05
+    mac: "90:e4:68:97:6a:45"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24
+    ip: "192.168.1.55"
+    transport_serial: "192.168.1.55:5555"
+    content:
+      path: "tv-05"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-06
+    mac: "90:e4:68:97:6d:a1"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24
+    ip: "192.168.1.56"
+    transport_serial: "192.168.1.56:5555"
+    content:
+      path: "tv-06"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-07
+    mac: "90:e4:68:97:6b:5f"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24
+    ip: "192.168.1.57"
+    transport_serial: "192.168.1.57:5555"
+    content:
+      path: "tv-07"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-08
+    mac: "90:e4:68:97:92:6f"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24
+    ip: "192.168.1.58"
+    transport_serial: "192.168.1.58:5555"
+    content:
+      path: "tv-08"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual
+
+  - device_id: tv-09
+    mac: "90:e4:68:97:92:63"         # [СВЕРКА 9 ТВ] MAC из ARP 2026-11-24; ADB TCP:5555 отказывает (10061)
+    ip: "192.168.1.59"
+    transport_serial: "192.168.1.59:5555"
+    content:
+      path: "tv-09"
+      mode: "playlist"                 # single | playlist; повтор задаётся в UI VLC на ТВ
+    schedule:
+      start: "08:00"
+      stop: "23:00"
+      timezone: null
+      on_conflict: keep_manual

@@ -1,0 +1,25 @@
+# План rev 4, раздел 4: медиа, логи и состояние в Git не уходят.
+content/
+logs/
+
+# Видеофайлы не отслеживаются Git и не пушатся в удалённый репозиторий.
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.ts
+*.webm
+*.m4v
+state.json
+state.json.lock
+*.pid
+__pycache__/
+*.py[cod]
+
+# VLC.apk распространяется вручную (в репозитории — только версия и SHA256
+# в config\smb-share.md). Если вы всё же хотите хранить APK в Git — уберите строку.
+tools/*.apk
+
+.venv/
+*.tmp
+bin/ffmpeg/

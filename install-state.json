@@ -1,0 +1,94 @@
+﻿{
+    "before": {
+        "captured": "2026-11-25T14:55:31.0073824+03:00",
+        "nssm": {
+            "Application": "C:\\Users\\Konstantine\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "AppParameters": "C:\\tv-fleet\\tv_fleet.py loop",
+            "AppDirectory": "C:\\tv-fleet",
+            "Start": "SERVICE_AUTO_START",
+            "AppRestartDelay": "5000",
+            "AppStdout": "C:\\tv-fleet\\logs\\service-stdout.log",
+            "AppStderr": "C:\\tv-fleet\\logs\\service-stderr.log"
+        },
+        "service": "Stopped",
+        "smb": {
+            "EnableSMB1Protocol": true,
+            "EnableSMB2Protocol": true
+        },
+        "guest": {
+            "Name": "Гость",
+            "Enabled": true,
+            "SID": "S-1-5-21-1634143985-591199653-1563248876-501"
+        },
+        "firewall": {
+            "Exists": true,
+            "Enabled": true,
+            "Profile": "Domain, Private",
+            "RemoteAddress": "192.168.1.0/255.255.255.0"
+        },
+        "ethernet": {
+            "Name": "Сеть",
+            "InterfaceAlias": "Ethernet",
+            "NetworkCategory": "Private"
+        },
+        "versions": {
+            "python": "Python 3.12.10",
+            "adb": "Android Debug Bridge version 1.0.41",
+            "scrcpy": "scrcpy 5.0.1 <https://github.com/Genymobile/scrcpy>",
+            "nssm": "2.24-101-g897c7ad",
+            "packages": "6.0.4 7.2.2"
+        },
+        "fleet_sha256": "A934458278821A9F1C443EB249682D223326016E6C59A3FA89752F7E100EF597"
+    },
+    "after": {
+        "nssm": {
+            "Application": "C:\\tv-fleet\\runtime\\python\\python.exe",
+            "AppParameters": "C:\\tv-fleet\\tv_fleet.py loop",
+            "AppDirectory": "C:\\tv-fleet",
+            "Start": "SERVICE_AUTO_START",
+            "AppRestartDelay": "5000",
+            "AppStdout": "C:\\tv-fleet\\logs\\service-stdout.log",
+            "AppStderr": "C:\\tv-fleet\\logs\\service-stderr.log"
+        },
+        "service": "Running",
+        "smb": {
+            "EnableSMB1Protocol": true,
+            "EnableSMB2Protocol": true
+        },
+        "share_path": "C:\\tv-fleet\\content",
+        "fleet_sha256": "A934458278821A9F1C443EB249682D223326016E6C59A3FA89752F7E100EF597"
+    },
+    "rollback": {
+        "service_old": {
+            "Application": "C:\\Users\\Konstantine\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+            "AppParameters": "C:\\tv-fleet\\tv_fleet.py loop",
+            "AppDirectory": "C:\\tv-fleet",
+            "Start": "SERVICE_AUTO_START",
+            "AppRestartDelay": "5000",
+            "AppStdout": "C:\\tv-fleet\\logs\\service-stdout.log",
+            "AppStderr": "C:\\tv-fleet\\logs\\service-stderr.log"
+        },
+        "share_existed_before": false,
+        "guest_before": {
+            "Name": "Гость",
+            "Enabled": true,
+            "SID": "S-1-5-21-1634143985-591199653-1563248876-501"
+        },
+        "smb_before": {
+            "EnableSMB1Protocol": true,
+            "EnableSMB2Protocol": true
+        },
+        "firewall_before": {
+            "Exists": true,
+            "Enabled": true,
+            "Profile": "Domain, Private",
+            "RemoteAddress": "192.168.1.0/255.255.255.0"
+        },
+        "ethernet_before": {
+            "Name": "Сеть",
+            "InterfaceAlias": "Ethernet",
+            "NetworkCategory": "Private"
+        },
+        "backup": "C:\\tv-fleet-backup-20261125-143236"
+    }
+}

@@ -1,0 +1,45 @@
+=== acceptance safe checks 2026-11-25 ===
+time=2026-11-25T15:54:43
+
+--- A8/N13/N9 secret scan ---
+PC_non_secret_storage_hits=0
+online_serials=192.168.1.51:5555,192.168.1.52:5555,192.168.1.55:5555,192.168.1.56:5555,192.168.1.57:5555,192.168.1.58:5555,192.168.1.59:5555
+192.168.1.51:5555 secret_hits=[]
+192.168.1.52:5555 secret_hits=[]
+192.168.1.55:5555 secret_hits=[]
+192.168.1.56:5555 secret_hits=[]
+192.168.1.57:5555 secret_hits=[]
+192.168.1.58:5555 secret_hits=[]
+192.168.1.59:5555 secret_hits=[]
+TV_secret_hits_total=0
+
+--- N7 double reconcile ---
+once_1_rc=0 tail=--------------------------------
+�������� ������� (2):
+  2026-11-25T15:54:49+03:00 tv-03 UNCONFIGURED: �� ���������: mac (x560)
+  2026-11-25T15:54:49+03:00 tv-04 UNCONFIGURED: �� ���������: mac (x560)
+once_2_rc=0 tail=--------------------------------
+�������� ������� (2):
+  2026-11-25T15:54:53+03:00 tv-03 UNCONFIGURED: �� ���������: mac (x561)
+  2026-11-25T15:54:53+03:00 tv-04 UNCONFIGURED: �� ���������: mac (x561)
+loop_processes=[]
+
+--- N12 stop viewer ---
+scrcpy_before=[{"Id": 2352, "MainWindowTitle": "TV-02", "SessionId": 1}, {"Id": 6812, "MainWindowTitle": "TV-08", "SessionId": 1}, {"Id": 9848, "MainWindowTitle": "TV-06", "SessionId": 1}, {"Id": 11224, "MainWindowTitle": "TV-01", "SessionId": 1}, {"Id": 15196, "MainWindowTitle": "", "SessionId": 1}, {"Id": 17952, "MainWindowTitle": "TV-07", "SessionId": 1}, {"Id": 19876, "MainWindowTitle": "TV-05", "SessionId": 1}]
+scrcpy_after_stop=0
+service_after_stop=SERVICE_NAME: tv-fleet  |         TYPE               : 10  WIN32_OWN_PROCESS   |         STATE              : 4  RUNNING  |                                 (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN) |         WIN32_EXIT_CODE    : 0  (0x0) |         SERVICE_EXIT_CODE  : 0  (0x0) |         CHECKPOINT         : 0x0 |         WAIT_HINT          : 0x0
+now_playing_count=7
+viewer_restart_rc=0 out=ogram or batch file.
+'py" viewer-spec > ""' is not recognized as an internal or external command,
+operable program or batch file.
+'1' is not recognized as an internal or external command,
+operable program or batch file.
+'1' is not recognized as an internal or external command,
+operable program or batch file.
+'�а' is not recognized as an internal or external command,
+operable program or batch file.
+scrcpy_after_restart=[]
+
+--- N5 kill one scrcpy ---
+
+=== done ===
