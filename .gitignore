@@ -19,6 +19,7 @@ __pycache__/
 # VLC.apk распространяется вручную (в репозитории — только версия и SHA256
 # в config\smb-share.md). Если вы всё же хотите хранить APK в Git — уберите строку.
 tools/*.apk
+tools/ffmpeg-release-essentials.zip
 
 .venv/
 *.tmp
